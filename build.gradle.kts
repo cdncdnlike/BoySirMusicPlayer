@@ -2,12 +2,12 @@ plugins {
     java
     application
     id("org.javamodularity.moduleplugin") version "1.8.15"
-    id("org.openjfx.javafxplugin") version "0.0.13"
-    id("org.beryx.jlink") version "2.25.0"
+    id("org.openjfx.javafxplugin") version "0.1.0"
+    id("org.beryx.jlink") version "4.1.1"
 }
 
 group = "lezi.boysir"
-version = "1.0.5"
+version = "1.0.6"
 
 repositories {
     mavenCentral()
@@ -17,7 +17,7 @@ val junitVersion = "5.12.1"
 
 java {
     toolchain {
-        languageVersion = JavaLanguageVersion.of(17)
+        languageVersion = JavaLanguageVersion.of(25)
     }
 }
 
@@ -38,11 +38,13 @@ application {
 }
 
 javafx {
-    version = "17.0.14"
+    version = "25.0.1"
     modules = listOf("javafx.controls", "javafx.fxml", "javafx.media")
 }
 
 dependencies {
+    implementation(files("libs/nfx-core-1.0.5.jar"))
+    implementation("io.github.mkpaz:atlantafx-base:2.0.1")
     implementation("io.github.palexdev:materialfx:11.17.0")
     testImplementation("org.junit.jupiter:junit-jupiter-api:${junitVersion}")
     testRuntimeOnly("org.junit.jupiter:junit-jupiter-engine:${junitVersion}")

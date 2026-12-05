@@ -15,17 +15,17 @@ import java.util.regex.*;
 
 public class MusicApi {
     private static final String QQ_API = "https://cyapi.top/API/qq_music.php?apikey=62ccfd8be755cc5850046044c6348d6cac5ef31bd5874c1352287facc06f94c4";
-    private final HttpClient client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(6)).followRedirects(HttpClient.Redirect.NORMAL).build();
+    private final HttpClient client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(12)).followRedirects(HttpClient.Redirect.NORMAL).build();
     private final Map<String,String> qqLyrics = new HashMap<>(), qqUrls = new HashMap<>();
     // One lookup per song: details, lyrics and the audio URL all share the same response,
     // otherwise each one re-searched by name and could resolve to a different track.
     private final Map<String,CompletableFuture<String>> qqDetailsCache = new java.util.concurrent.ConcurrentHashMap<>();
     public record UpdateInfo(String version, String downloadUrl, String releaseNotes, boolean forceUpdate) { }
     public CompletableFuture<UpdateInfo> checkUpdate() {
-        return get("https://www.alicemana.cn/checkupdate/version.json").thenApply(j -> new UpdateInfo(
-                find(j, "version"), find(j, "downloadUrl"), find(j, "releaseNotes"), Pattern.compile("\\\"forceUpdate\\\"\\s*:\\s*true", Pattern.CASE_INSENSITIVE).matcher(j).find())).orTimeout(8, java.util.concurrent.TimeUnit.SECONDS);
+        return get("https://www.alicemana.cn/checkupdate/version.json", Duration.ofSeconds(30)).thenApply(j -> new UpdateInfo(
+                find(j, "version"), find(j, "downloadUrl"), find(j, "releaseNotes"), Pattern.compile("\\\"forceUpdate\\\"\\s*:\\s*true", Pattern.CASE_INSENSITIVE).matcher(j).find()));
     }
-    public CompletableFuture<List<Song>> search(String key, String source) { return "腾讯云".equals(source) ? get("https://cyapi.top/API/qq_music.php?apikey=62ccfd8be755cc5850046044c6348d6cac5ef31bd5874c1352287facc06f94c4&msg=" + enc(key) + "&num=30&type=json").thenApply(this::qqSongs) : get("https://msapi.awup.cn/search?keywords=" + enc(key)).thenApply(this::songs); }
+    public CompletableFuture<List<Song>> search(String key, String source) { return "腾讯云".equals(source) ? get("https://cyapi.top/API/qq_music.php?apikey=62ccfd8be755cc5850046044c6348d6cac5ef31bd5874c1352287facc06f94c4&msg=" + enc(key) + "&num=30&type=json", Duration.ofSeconds(30)).thenApply(this::qqSongs) : get("https://msapi.awup.cn/search?keywords=" + enc(key), Duration.ofSeconds(30)).thenApply(this::songs); }
     public CompletableFuture<List<Song>> search(String key) { return search(key, "网易云"); }
     /** Imports a public NetEase playlist without importing EchoMusic's implementation. */
     public CompletableFuture<List<Song>> playlist(String input) {
@@ -87,7 +87,11 @@ public class MusicApi {
     public CompletableFuture<Song> qqDetails(Song song) { return qqJson(song).thenApply(j -> { String original=findNested(j,"lyric","text"), trans=find(j,"trans"), audio=find(j,"url"); String lyric=trans.isBlank()?original:original+"\n---TRANSLATION---\n"+trans; qqLyrics.put(song.id(),lyric); if (!audio.isBlank()) qqUrls.put(song.id(),audio); return song.withDetails(findNested(j,"cover","large"), lyric); }); }
     public CompletableFuture<String> qqAudio(Song song) { String cached = qqUrls.get(song.id()); if (cached != null && !cached.isBlank()) return CompletableFuture.completedFuture(cached); return qqJson(song).thenApply(j -> find(j,"url")); }
     private String enc(String value) { return URLEncoder.encode(value, StandardCharsets.UTF_8); }
-    private CompletableFuture<String> get(String url) { return client.sendAsync(HttpRequest.newBuilder(URI.create(url)).timeout(Duration.ofSeconds(10)).header("Accept", "application/json").GET().build(), HttpResponse.BodyHandlers.ofString()).thenApply(HttpResponse::body); }
+    private CompletableFuture<String> get(String url) { return get(url, Duration.ofSeconds(10)); }
+    private CompletableFuture<String> get(String url, Duration timeout) {
+        HttpRequest request = HttpRequest.newBuilder(URI.create(url)).timeout(timeout).header("Accept", "application/json").GET().build();
+        return client.sendAsync(request, HttpResponse.BodyHandlers.ofString()).thenApply(HttpResponse::body);
+    }
     private List<Song> songs(String json) {
         List<Song> result = new ArrayList<>();
         Matcher item = Pattern.compile("\\\"fee\\\"\\s*:[\\s\\S]*?(?=\\\"fee\\\"\\s*:|\\\"hasMore\\\")").matcher(json);

@@ -1,39 +1,31 @@
 package lezi.boysir.musicplayer;
 
 import javafx.application.Application;
+import atlantafx.base.theme.PrimerLight;
 import javafx.scene.Scene;
 import javafx.scene.image.Image;
 import javafx.stage.Stage;
 import java.io.File;
 import java.util.Arrays;
-import io.github.palexdev.materialfx.theming.JavaFXThemes;
-import io.github.palexdev.materialfx.theming.MaterialFXStylesheets;
-import io.github.palexdev.materialfx.theming.UserAgentBuilder;
 
 public class HelloApplication extends Application {
     @Override
-    public void start(Stage stage) {
+    public void start(Stage primaryStage) {
         javafx.application.Platform.setImplicitExit(false);
         loadIconFonts();
-        UserAgentBuilder.builder()
-                .themes(JavaFXThemes.MODENA)
-                .themes(MaterialFXStylesheets.forAssemble(true))
-                .setDeploy(true)
-                .setResolveAssets(true)
-                .build()
-                .setGlobal();
+        Application.setUserAgentStylesheet(new PrimerLight().getUserAgentStylesheet());
         HelloController controller = new HelloController();
-        if (controller.usesCustomWindowChrome()) stage.initStyle(javafx.stage.StageStyle.UNDECORATED);
+        Stage stage = controller.usesCustomWindowChrome() ? new NfxMusicStage() : primaryStage;
         Scene scene = new Scene(controller.view(), 1180, 760);
-        if (controller.usesCustomWindowChrome()) scene.setFill(javafx.scene.paint.Color.TRANSPARENT);
         scene.getStylesheets().add(HelloApplication.class.getResource("app.css").toExternalForm());
         stage.setTitle("BoySir Music Player");
+        applyWindowIcon(stage);
         stage.setMinWidth(980);
         stage.setMinHeight(640);
         stage.setScene(scene);
-        var iconUrl = HelloApplication.class.getResource("app-logo.png");
-        if (iconUrl != null) {
-            stage.getIcons().add(new Image(iconUrl.toExternalForm()));
+        if (stage instanceof NfxMusicStage nfxStage) {
+            controller.registerWindowChrome(nfxStage);
+            nfxStage.applyChromeTheme(controller.isDarkTheme());
         }
         Runnable exitApplication = () -> {
             controller.shutdown();
@@ -60,6 +52,13 @@ public class HelloApplication extends Application {
             controller.openFiles(getParameters().getRaw().stream().map(String::trim).filter(s -> !s.isBlank()).toList());
         }
     }
+    static void applyWindowIcon(javafx.stage.Window window) {
+        if (window instanceof Stage stage) {
+            var iconUrl = HelloApplication.class.getResource("app-logo.png");
+            if (iconUrl != null) stage.getIcons().setAll(new Image(iconUrl.toExternalForm()));
+        }
+    }
+
     /** Loads the bundled Font Awesome icon fonts so the transport/favorite glyphs render
      *  identically on every machine instead of depending on system icon fonts. */
     private void loadIconFonts() {

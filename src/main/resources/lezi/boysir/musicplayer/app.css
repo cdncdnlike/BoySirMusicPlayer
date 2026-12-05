@@ -6,21 +6,22 @@
 .fa-regular, .fa-regular .text { -fx-font-family: "Font Awesome 6 Pro Regular"; -fx-font-weight: normal; -fx-font-smoothing-type: gray; }
 .root { -fx-background-color: #fffbff; -fx-text-fill: #1d1b20; }
 .window-chrome { -fx-background-color: #fffbff; -fx-border-color: transparent transparent #eee7ef transparent; -fx-min-height: 36px; -fx-pref-height: 36px; }
-.window-title { -fx-font-family: "HarmonyOS Sans SC"; -fx-font-size: 15px; -fx-font-weight: 800; -fx-text-fill: #49454f; }
-.window-control { -fx-background-color: transparent; -fx-background-radius: 9px; -fx-text-fill: #6750a4; -fx-font-size: 13px; -fx-padding: 0; -fx-cursor: hand; }
-.window-control:hover { -fx-background-color: #eee6f4; }
-.window-close:hover { -fx-background-color: #ba1a1a; -fx-text-fill: white; }
+.window-title { -fx-font-family: "HarmonyOS Sans SC"; -fx-font-size: 13px; -fx-font-weight: 700; -fx-text-fill: #6750a4; }
+.window-control, .window-control:focused, .window-control:armed { -fx-background-color: transparent; -fx-background-radius: 0; -fx-border-color: transparent; -fx-text-fill: #6750a4; -fx-font-size: 12px; -fx-padding: 0; -fx-cursor: default; -fx-focus-color: transparent; -fx-faint-focus-color: transparent; }
+.window-control:hover, .window-control:ht-min, .window-control:ht-max { -fx-background-color: #eee6f4; }
+.window-close:hover, .window-close:ht-close { -fx-background-color: #ba1a1a; -fx-text-fill: white; }
 .dark-theme .window-chrome { -fx-background-color: #211f26; -fx-border-color: transparent transparent #3b3742 transparent; }
-.dark-theme .window-title { -fx-text-fill: #e6e0e9; }
-.dark-theme .window-control { -fx-text-fill: #d0bcff; }
-.dark-theme .window-control:hover { -fx-background-color: #393440; }
+.dark-theme .window-title { -fx-text-fill: #d0bcff; }
+.dark-theme .window-control, .dark-theme .window-control:focused, .dark-theme .window-control:armed { -fx-text-fill: #e6e0e9; }
+.dark-theme .window-control:hover, .dark-theme .window-control:ht-min, .dark-theme .window-control:ht-max { -fx-background-color: #393440; }
+.dark-theme .window-close:hover, .dark-theme .window-close:ht-close { -fx-background-color: #ba1a1a; -fx-text-fill: white; }
 .brand-logo { -fx-smooth: true; }
 .dark-theme { -fx-background-color: #141218; -fx-text-fill: #e6e0e9; }
 .dark-theme .content-card, .dark-theme .lyrics-card, .dark-theme .player-bar, .dark-theme .navigation-rail, .dark-theme .top-app-bar { -fx-background-color: #211f26; }
 .dark-theme .page-title, .dark-theme .section-title, .dark-theme .song-name, .dark-theme .playing-name { -fx-text-fill: #e6e0e9; }
 .dark-theme .muted, .dark-theme .song-artist, .dark-theme .playing-artist { -fx-text-fill: #cac4d0; }
 .dark-theme .nav-item, .dark-theme .nav-caption, .dark-theme .nav-icon, .dark-theme .subtitle, .dark-theme .status, .dark-theme .section-title, .dark-theme .label { -fx-text-fill: #e6e0e9; }
-.dark-theme .search-field, .dark-theme .source-select, .dark-theme .speed-select { -fx-background-color: #302d36; -fx-text-fill: #eee8f0; }
+.dark-theme .search-field, .dark-theme .source-select, .dark-theme .speed-select { -fx-background-color: #302d36; -fx-text-fill: #eee8f0; -fx-background-insets: 0; -fx-border-color: transparent; -fx-border-width: 0; }
 .dark-theme .search-field .text, .dark-theme .source-select .text-field, .dark-theme .speed-select .text-field { -fx-text-fill: #eee8f0; }
 .dark-theme .list-cell { -fx-border-color: transparent transparent #3b3742 transparent; }
 .dark-theme .list-cell:hover { -fx-background-color: #393440; }
@@ -38,27 +39,32 @@
 .custom-background .content-card, .custom-background .lyrics-card { -fx-border-width: 1px; -fx-border-radius: 28px; }
 .dark-theme.custom-background .top-app-bar, .dark-theme.custom-background .navigation-rail, .dark-theme.custom-background .content-card, .dark-theme.custom-background .lyrics-card, .dark-theme.custom-background .player-bar { -fx-background-color: rgba(24,21,30,.78); -fx-border-color: rgba(255,255,255,.14); }
 .dark-theme.custom-background .search-field, .dark-theme.custom-background .source-select, .dark-theme.custom-background .speed-select, .dark-theme.custom-background .list-cell:hover { -fx-background-color: rgba(35,31,43,.74); }
-.navigation-rail { -fx-background-color: #f3edf7; -fx-pref-width: 112px; -fx-min-width: 112px; -fx-border-color: transparent #e8e0eb transparent transparent; }
+.navigation-rail { -fx-background-color: #f3edf7; -fx-pref-width: 150px; -fx-min-width: 150px; -fx-border-color: transparent #e8e0eb transparent transparent; }
 .nav-logo { -fx-background-color: #6750a4; -fx-background-radius: 18px; -fx-text-fill: white; -fx-font-size: 28px; -fx-padding: 9px 15px; -fx-font-weight: bold; }
-.nav-item { -fx-background-color: transparent; -fx-background-radius: 18px; -fx-border-radius: 18px; -fx-border-width: 0; -fx-text-fill: #49454f; -fx-font-size: 12px; -fx-font-weight: bold; -fx-pref-height: 64px; -fx-alignment: center; -fx-padding: 5px 4px; -fx-background-insets: 0; }
-.nav-item:hover { -fx-background-color: #eee6f4; -fx-background-radius: 18px; }
-.nav-item:pressed, .nav-item:focused { -fx-background-color: #ddd0ee; -fx-background-radius: 18px; -fx-border-radius: 18px; -fx-background-insets: 0; }
+.nav-item { -fx-background-color: transparent; -fx-background-radius: 6px; -fx-border-radius: 6px; -fx-border-width: 0; -fx-text-fill: #49454f; -fx-font-size: 13px; -fx-font-weight: 600; -fx-pref-width: 124px; -fx-pref-height: 46px; -fx-alignment: center-left; -fx-padding: 0 14px; -fx-background-insets: 0; }
+.nav-item:hover { -fx-background-color: #eee6f4; -fx-background-radius: 6px; }
+.nav-item:pressed, .nav-item:focused { -fx-background-color: #ddd0ee; -fx-background-radius: 6px; -fx-border-radius: 6px; -fx-background-insets: 0; }
 .is-pressed { -fx-opacity: 0.72; -fx-translate-y: 1px; }
-.nav-selected { -fx-background-color: #e8def8; -fx-text-fill: #21005d; }
-.mfx-button.nav-item:armed, .mfx-button.nav-item:focused, .mfx-button.nav-item:hover { -fx-background-radius: 18px; -fx-border-radius: 18px; -fx-background-insets: 0; }
+.nav-selected { -fx-background-color: #e8def8; -fx-text-fill: #21005d; -fx-background-radius: 6px; }
+.mfx-button.nav-item:armed, .mfx-button.nav-item:focused, .mfx-button.nav-item:hover { -fx-background-radius: 8px; -fx-border-radius: 8px; -fx-background-insets: 0; }
 .nav-icon { -fx-font-size: 23px; -fx-font-weight: bold; -fx-text-fill: #49454f; }
 .nav-caption { -fx-font-family: "HarmonyOS Sans SC"; -fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #49454f; }
 .top-app-bar { -fx-background-color: #fffbff; -fx-border-color: transparent transparent #eee7ef transparent; -fx-min-height: 78px; }
 .brand, .subtitle, .muted, .status, .page-title, .section-title, .song-name, .song-artist, .playing-name, .playing-artist, .lyric-line, .lyric-translation { -fx-font-family: "HarmonyOS Sans SC"; }
 .brand { -fx-font-size: 22px; -fx-font-weight: 800; -fx-text-fill: #1d1b20; } .subtitle, .muted, .status { -fx-text-fill: #79747e; -fx-font-size: 12px; }
 .search-box { -fx-min-width: 320px; -fx-pref-width: 390px; -fx-alignment: center-right; }
-.search-field { -fx-background-color: #f3edf7; -fx-background-radius: 24px; -fx-border-color: transparent; -fx-padding: 0 18px; -fx-alignment: center-left; -fx-font-size: 14px; -fx-pref-width: 320px; -fx-min-width: 220px; }
+.search-field { -fx-background-color: #f3edf7; -fx-background-radius: 24px; -fx-border-color: transparent; -fx-border-width: 0; -fx-background-insets: 0; -fx-border-insets: 0; -fx-effect: none; -fx-focus-color: transparent; -fx-faint-focus-color: transparent; -fx-padding: 0 18px; -fx-alignment: center-left; -fx-font-size: 14px; -fx-pref-width: 320px; -fx-min-width: 220px; }
+.search-field:focus-within { -fx-background-color: #f3edf7; -fx-background-insets: 0; -fx-border-color: transparent; -fx-border-width: 0; -fx-border-insets: 0; -fx-effect: none; -fx-focus-color: transparent; -fx-faint-focus-color: transparent; }
+.search-field .text-field, .search-field .text-field:focused { -fx-background-color: transparent; -fx-background-insets: 0; -fx-border-color: transparent; -fx-border-width: 0; -fx-border-insets: 0; -fx-padding: 0; -fx-effect: none; -fx-focus-color: transparent; -fx-faint-focus-color: transparent; }
+.dark-theme .search-field:focus-within { -fx-background-color: #302d36; -fx-background-insets: 0; -fx-border-color: transparent; -fx-border-width: 0; -fx-effect: none; }
+.dark-theme .source-select:focus-within { -fx-background-color: #302d36; -fx-border-color: transparent; -fx-border-width: 0; -fx-background-insets: 0; }
+.dark-theme .speed-select:focus-within { -fx-background-color: #302d36; -fx-border-color: transparent; -fx-border-width: 0; -fx-background-insets: 0; }
 .search-spinner { -fx-pref-width: 42px; -fx-pref-height: 42px; -fx-opacity: 0.96; }
-.update-progress { -fx-pref-width: 9999px; -fx-max-width: Infinity; -fx-pref-height: 4px; -fx-max-height: 4px; -fx-accent: #6750a4; -mfx-main: #6750a4; -mfx-secondary: #e8def8; }
-.update-progress .track { -fx-background-color: #e8def8; -fx-background-radius: 0; }
-.update-progress .bar { -fx-background-color: #6750a4; -fx-background-radius: 0; }
+.update-progress { -fx-pref-width: 9999px; -fx-max-width: Infinity; -fx-pref-height: 4px; -fx-max-height: 4px; -fx-accent: #6750a4; -fx-background-color: transparent; }
+.update-progress > .track { -fx-background-color: #e8def8; -fx-background-radius: 0; }
+.update-progress > .bar { -fx-background-color: #6750a4; -fx-background-radius: 0; }
 .settings-switch-group { -fx-padding: 10px 0 0 0; -fx-border-color: #e8e0eb transparent transparent transparent; -fx-border-width: 1px 0 0 0; }
-.source-select { -fx-background-color: #f3edf7; -fx-background-radius: 14px; -fx-border-radius: 14px; -fx-pref-width: 104px; -fx-min-width: 104px; -fx-max-width: 104px; -fx-padding: 3px 6px; -fx-cursor: hand; } .source-select .text-field { -fx-background-color: transparent; -fx-border-color: transparent; -fx-padding: 0 3px; -fx-alignment: center-left; -fx-cursor: hand; } .source-select .caret { -fx-background-color: #6750a4; -fx-shape: "M 0 0 L 10 0 L 5 6 Z"; -fx-min-width: 8px; -fx-pref-width: 8px; -fx-max-width: 8px; -fx-min-height: 5px; -fx-pref-height: 5px; -fx-max-height: 5px; } .source-select .caret .mfx-font-icon { visibility: hidden; }
+.source-select { -fx-background-color: #f3edf7; -fx-background-insets: 0; -fx-background-radius: 12px; -fx-border-color: transparent; -fx-border-width: 0; -fx-border-insets: 0; -fx-border-radius: 12px; -fx-effect: none; -fx-focus-color: transparent; -fx-faint-focus-color: transparent; -fx-pref-width: 104px; -fx-min-width: 104px; -fx-max-width: 104px; -fx-padding: 3px 6px; -fx-cursor: hand; } .source-select:focus-within { -fx-background-color: #f3edf7; -fx-border-color: transparent; -fx-border-width: 0; -fx-background-insets: 0; -fx-effect: none; } .source-select .text-field, .source-select .text-field:focused { -fx-background-color: transparent; -fx-background-insets: 0; -fx-border-color: transparent; -fx-border-width: 0; -fx-border-insets: 0; -fx-padding: 0 3px; -fx-alignment: center-left; -fx-cursor: hand; -fx-effect: none; -fx-focus-color: transparent; -fx-faint-focus-color: transparent; } .source-select .caret { -fx-background-color: #6750a4; -fx-shape: "M 0 0 L 10 0 L 5 6 Z"; -fx-min-width: 8px; -fx-pref-width: 8px; -fx-max-width: 8px; -fx-min-height: 5px; -fx-pref-height: 5px; -fx-max-height: 5px; } .source-select .caret .mfx-font-icon { visibility: hidden; }
 .icon-button, .transport { -fx-background-color: transparent; -fx-background-radius: 24px; -fx-border-radius: 24px; -fx-background-insets: 0; -fx-font-size: 21px; -fx-text-fill: #6750a4; -fx-alignment: center; -fx-padding: 0; }
 .transport { -fx-min-width: 44px; -fx-pref-width: 44px; -fx-max-width: 44px; -fx-min-height: 44px; -fx-pref-height: 44px; -fx-max-height: 44px; }
 .transport.option-button { -fx-min-width: 38px; -fx-pref-width: 38px; -fx-max-width: 38px; -fx-min-height: 38px; -fx-pref-height: 38px; -fx-max-height: 38px; -fx-font-size: 18px; }
@@ -104,14 +110,24 @@
 .dark-theme .lyric-row-active .lyric-line { -fx-text-fill: #d0bcff; }
 /* Large lyric sizes (38px+) use gray smoothing instead of lcd to avoid subpixel artifacts on Windows */
 .lyric-line-large { -fx-font-smoothing-type: gray !important; }
-.speed-select { -fx-background-color: #e8def8; -fx-background-radius: 14px; -fx-border-radius: 14px; -fx-padding: 2px 7px; -fx-min-width: 84px; -fx-pref-width: 84px; -fx-max-width: 84px; -fx-font-size: 12px; } .speed-select .text-field { -fx-background-color: transparent; -fx-border-color: transparent; -fx-padding: 0; -fx-min-width: 52px; -fx-pref-width: 52px; -fx-alignment: center-left; } .speed-select .caret { -fx-background-color: #6750a4; -fx-shape: "M 0 0 L 10 0 L 5 6 Z"; -fx-min-width: 8px; -fx-pref-width: 8px; -fx-max-width: 8px; -fx-min-height: 5px; -fx-pref-height: 5px; -fx-max-height: 5px; } .speed-select .caret .mfx-font-icon { visibility: hidden; }
-.speed-select .combo-popup, .speed-select .combo-popup .virtual-flow { -fx-background-color: #fffaff; -fx-background-radius: 14px; -fx-border-color: #e8def8; -fx-border-radius: 14px; -fx-padding: 5px; -fx-effect: dropshadow(gaussian, rgba(40,20,50,.18), 16, .25, 0, 5); }
-.speed-select .combo-popup .virtual-flow .clipped-container { -fx-background-radius: 14px; }
-.combo-popup, .combo-popup > .content, .combo-popup > .container, .combo-popup > .root, .mfx-combo-box-popup, .mfx-combo-box-popup > .content, .mfx-combo-box-popup > .container, .mfx-combo-box-popup > .root { -fx-background-color: transparent !important; -fx-background-insets: 0; -fx-background-radius: 14px; -fx-border-color: transparent; -fx-border-width: 0; -fx-padding: 0; }
-.combo-popup .virtual-flow, .mfx-combo-box-popup .virtual-flow { -fx-background-color: #fffaff; -fx-background-insets: 0; -fx-background-radius: 14px; -fx-border-color: #e8def8; -fx-border-insets: 0; -fx-border-radius: 14px; -fx-padding: 5px; }
+.speed-select { -fx-background-color: #e8def8; -fx-background-insets: 0; -fx-background-radius: 12px; -fx-border-color: transparent; -fx-border-width: 0; -fx-border-insets: 0; -fx-border-radius: 12px; -fx-effect: none; -fx-focus-color: transparent; -fx-faint-focus-color: transparent; -fx-padding: 2px 7px; -fx-min-width: 84px; -fx-pref-width: 84px; -fx-max-width: 84px; -fx-font-size: 12px; } .speed-select:focus-within { -fx-background-color: #e8def8; -fx-border-color: transparent; -fx-border-width: 0; -fx-background-insets: 0; -fx-effect: none; } .speed-select .text-field, .speed-select .text-field:focused { -fx-background-color: transparent; -fx-background-insets: 0; -fx-border-color: transparent; -fx-border-width: 0; -fx-border-insets: 0; -fx-padding: 0; -fx-min-width: 52px; -fx-pref-width: 52px; -fx-alignment: center-left; -fx-effect: none; -fx-focus-color: transparent; -fx-faint-focus-color: transparent; } .speed-select .caret { -fx-background-color: #6750a4; -fx-shape: "M 0 0 L 10 0 L 5 6 Z"; -fx-min-width: 8px; -fx-pref-width: 8px; -fx-max-width: 8px; -fx-min-height: 5px; -fx-pref-height: 5px; -fx-max-height: 5px; } .speed-select .caret .mfx-font-icon { visibility: hidden; }
+/* MFX renders its menu in a separate PopupControl scene. Keep that scene transparent and paint one clipped surface. */
+.combo-popup { -fx-background-color: transparent; -fx-background-insets: 0; -fx-border-color: transparent; -fx-padding: 0; }
+.combo-popup > .content, .combo-popup > .container, .combo-popup > .root, .mfx-combo-box-popup > .content, .mfx-combo-box-popup > .container, .mfx-combo-box-popup > .root { -fx-background-color: transparent; -fx-background-insets: 0; -fx-background-radius: 13px; -fx-border-color: transparent; -fx-border-width: 0; -fx-padding: 0; }
+.combo-popup .virtual-flow, .mfx-combo-box-popup .virtual-flow { -fx-background-color: #fffbff; -fx-background-insets: 0; -fx-background-radius: 13px; -fx-border-color: #e8def8; -fx-border-insets: 0; -fx-border-radius: 13px; -fx-padding: 5px; }
 .combo-popup .virtual-flow > .corner, .mfx-combo-box-popup .virtual-flow > .corner { -fx-background-color: transparent; }
-.combo-popup .virtual-flow .viewport, .combo-popup .virtual-flow .clipped-container, .combo-popup .virtual-flow .sheet, .mfx-combo-box-popup .virtual-flow .viewport, .mfx-combo-box-popup .virtual-flow .clipped-container { -fx-background-color: #fffaff; -fx-background-insets: 0; -fx-background-radius: 14px; }
-.mfx-combo-box-cell { -fx-background-color: transparent; -fx-background-radius: 10px; -fx-padding: 9px 12px; } .mfx-combo-box-cell:hover { -fx-background-color: #eee6f4; }
+.combo-popup .virtual-flow .viewport, .combo-popup .virtual-flow .clipped-container, .combo-popup .virtual-flow .sheet, .mfx-combo-box-popup .virtual-flow .viewport, .mfx-combo-box-popup .virtual-flow .clipped-container { -fx-background-color: transparent; -fx-background-insets: 0; }
+.mfx-combo-box-cell { -fx-background-color: transparent; -fx-background-radius: 9px; -fx-min-height: 36px; -fx-pref-height: 36px; -fx-max-height: 36px; -fx-padding: 8px 12px; }
+.mfx-combo-box-cell:hover, .mfx-combo-box-cell:selected { -fx-background-color: #eee6f4; }
+.mfx-combo-box-cell .data-label { -fx-text-fill: #1d1b20; }
+.dark-theme.combo-popup .virtual-flow { -fx-background-color: #211f26; -fx-border-color: #49424e; }
+.dark-theme.combo-popup .virtual-flow .viewport, .dark-theme.combo-popup .virtual-flow .clipped-container, .dark-theme.combo-popup .virtual-flow .sheet { -fx-background-color: transparent; }
+.dark-theme.combo-popup .mfx-combo-box-cell:hover, .dark-theme.combo-popup .mfx-combo-box-cell:selected { -fx-background-color: #393440; }
+.dark-theme.combo-popup .mfx-combo-box-cell .data-label { -fx-text-fill: #e6e0e9; }
+.dark-theme .combo-popup .virtual-flow, .dark-theme .mfx-combo-box-popup .virtual-flow { -fx-background-color: #211f26; -fx-border-color: #49424e; }
+.dark-theme .combo-popup .virtual-flow .viewport, .dark-theme .combo-popup .virtual-flow .clipped-container, .dark-theme .combo-popup .virtual-flow .sheet, .dark-theme .mfx-combo-box-popup .virtual-flow .viewport, .dark-theme .mfx-combo-box-popup .virtual-flow .clipped-container { -fx-background-color: transparent; }
+.dark-theme .mfx-combo-box-cell:hover, .dark-theme .mfx-combo-box-cell:selected { -fx-background-color: #393440; }
+.dark-theme .mfx-combo-box-cell .data-label { -fx-text-fill: #e6e0e9; }
 .mfx-checkbox { -fx-text-fill: #6750a4; -fx-font-size: 13px; -mfx-main: #6750a4; -mfx-secondary: #79747e; } .mfx-checkbox .box { -fx-background-radius: 6px; -fx-border-radius: 6px; -fx-border-width: 1.5px; } .mfx-checkbox .ripple-container { -fx-padding: 5px; }
 .mfx-toggle-button { -fx-background-color: transparent; -fx-text-fill: #6750a4; -fx-font-size: 13px; -fx-padding: 4px 8px; -fx-background-radius: 14px; -fx-border-radius: 14px; -fx-alignment: center; } .mfx-toggle-button:hover { -fx-background-color: #eee6f4; } .mfx-toggle-button:selected { -fx-background-color: #e8def8; -fx-text-fill: #4f378b; }
 .clear-playlist { -fx-background-color: #e8def8; -fx-background-radius: 14px; -fx-text-fill: #6750a4; -fx-padding: 7px 14px; }
@@ -199,7 +215,6 @@
 .settings-scroll { -fx-background-color: transparent; -fx-border-color: transparent; -fx-padding: 0; }
 .settings-scroll > .viewport { -fx-background-color: transparent; }
 .settings-scroll > .corner { -fx-background-color: transparent; }
-.speed-select .list-view { -fx-background-color: #fffaff; -fx-background-radius: 14px; -fx-border-color: #e8def8; -fx-border-radius: 14px; }
 .volume-slider { -fx-pref-width: 110px; -fx-min-height: 18px; -fx-pref-height: 18px; -fx-max-height: 18px; }
 .scroll-bar:vertical { -fx-background-color: transparent; -fx-padding: 2px; -fx-pref-width: 10px; }
 .scroll-bar:vertical .track { -fx-background-color: transparent; }
@@ -216,13 +231,69 @@
 .danger-button { -fx-background-color: #f9dadd; -fx-background-radius: 14px; -fx-text-fill: #8c1d18; -fx-cursor: hand; } .document-text { -fx-background-color: #fffbfe; -fx-text-fill: #1d1b20; -fx-font-size: 14px; }
 .config-button { -fx-background-color: #e8def8; -fx-background-radius: 14px; -fx-text-fill: #6750a4; -fx-font-size: 12px; -fx-cursor: hand; } .danger-button, .config-button { -fx-font-size: 12px; }
 .policy-button { -fx-font-size: 11px; -fx-background-radius: 14px; -fx-padding: 5px 10px; -fx-cursor: hand; }
-.shortcut-field { -fx-background-color: #f3edf7; -fx-background-radius: 10px; -fx-border-color: transparent; -fx-padding: 5px 9px; -fx-font-size: 12px; -fx-alignment: center; -fx-cursor: hand; }
-.shortcut-field .text-field { -fx-alignment: center; -fx-padding: 0; }
-.shortcut-field { -fx-pref-height: 32px; -fx-min-height: 32px; -fx-max-height: 32px; }
 .settings-column { -fx-padding: 0 0 12px 0; }
-.shortcut-field:focused { -fx-border-color: #6750a4; -fx-border-width: 1px; -fx-border-radius: 10px; }
-.dark-theme .shortcut-field { -fx-background-color: #302d36; -fx-text-fill: #eee8f0; }
 .photo-mode { -fx-background-color: rgba(18, 15, 24, .82); -fx-background-radius: 26px; -fx-border-color: rgba(255,255,255,.14); -fx-border-radius: 26px; }
 .photo-mode .playing-name, .photo-mode .playing-artist, .photo-mode .lyric-line, .photo-mode .lyric-translation, .photo-mode .section-title { -fx-text-fill: white; }
 .photo-mode .lyrics-card { -fx-background-color: rgba(12,10,16,.46); -fx-border-color: rgba(255,255,255,.12); }
 .photo-mode .lyrics-scroll, .photo-mode .lyrics-scroll > .viewport { -fx-background-color: transparent; }
+
+/* Shared AtlantaFX dialog/document surface refinements. */
+.dialog-pane, .document-text { -fx-background-radius: 10px; }
+.dialog-pane .button { -fx-background-radius: 6px; }
+.dark-theme .dialog-pane, .dark-theme .document-text { -fx-control-inner-background: #211f26; -fx-background-color: #211f26; -fx-text-fill: #e6e0e9; }
+
+.dark-theme .update-progress > .track { -fx-background-color: #3b3742; }
+.dark-theme .update-progress > .bar { -fx-background-color: #d0bcff; }
+
+/* AtlantaFX resets native controls; keep MaterialFX actions on the app palette. */
+.mfx-button.nav-item, .mfx-button.nav-item:armed, .mfx-button.nav-item:hover, .mfx-button.nav-item:focused { -fx-background-color: transparent; -fx-text-fill: #49454f; }
+.mfx-button.nav-item.nav-selected, .mfx-button.nav-item.nav-selected:hover, .mfx-button.nav-item.nav-selected:focused { -fx-background-color: #e8def8; -fx-text-fill: #21005d; }
+.mfx-button.config-button, .mfx-button.config-button:hover, .mfx-button.config-button:focused, .mfx-button.clear-playlist, .mfx-button.clear-playlist:hover, .mfx-button.clear-playlist:focused { -fx-background-color: #e8def8; -fx-text-fill: #6750a4; -fx-background-radius: 8px; }
+.mfx-button.danger-button, .mfx-button.danger-button:hover, .mfx-button.danger-button:focused { -fx-background-color: #f9dadd; -fx-text-fill: #8c1d18; -fx-background-radius: 8px; }
+.mfx-button.policy-button, .mfx-button.policy-button:hover, .mfx-button.policy-button:focused { -fx-background-color: #eee6f4; -fx-text-fill: #6750a4; -fx-background-radius: 8px; }
+.dark-theme .mfx-button.nav-item { -fx-text-fill: #e6e0e9; }
+.dark-theme .mfx-button.nav-item.nav-selected { -fx-background-color: #4a3f5d; -fx-text-fill: #eaddff; }
+.dark-theme .mfx-button.config-button, .dark-theme .mfx-button.clear-playlist, .dark-theme .mfx-button.policy-button { -fx-background-color: #393440; -fx-text-fill: #d0bcff; }
+.dark-theme .mfx-button.danger-button { -fx-background-color: #5c2b31; -fx-text-fill: #ffb4ab; }
+
+/* MaterialFX CSS variables are normally supplied by its user-agent theme.
+   AtlantaFX is the active user-agent stylesheet, so provide the MFX palette here. */
+* { -mfx-main: #6750a4; -mfx-secondary: #79747e; -mfx-text-he: #1d1b20; -mfx-text-me: #49454f; -mfx-text-disabled: #938f99; }
+.dark-theme, .dark-theme * { -mfx-main: #d0bcff; -mfx-secondary: #938f99; -mfx-text-he: #e6e0e9; -mfx-text-me: #cac4d0; -mfx-text-disabled: #79747e; }
+
+/* Keep shortcut capture fields to a single, understated outline. */
+.shortcut-field { -fx-background-color: #f3edf7; -fx-background-radius: 7px; -fx-border-color: #d9d1dc; -fx-border-radius: 7px; -fx-border-width: 1px; -fx-padding: 5px 9px; -fx-font-size: 12px; -fx-alignment: center; -fx-cursor: hand; -fx-effect: none; -fx-focus-color: transparent; -fx-faint-focus-color: transparent; -fx-pref-height: 32px; -fx-min-height: 32px; -fx-max-height: 32px; }
+.shortcut-field:focused { -fx-background-color: #fffbff; -fx-border-color: #6750a4; -fx-border-radius: 7px; -fx-border-width: 1px; }
+.dark-theme .shortcut-field { -fx-background-color: #302d36; -fx-border-color: #665e6d; -fx-text-fill: #eee8f0; }
+.dark-theme .shortcut-field:focused { -fx-background-color: #302d36; -fx-border-color: #d0bcff; -fx-text-fill: #eee8f0; }
+.shortcut-hint { -fx-font-size: 11px; -fx-text-fill: #79747e; }
+.dark-theme .shortcut-hint { -fx-text-fill: #cac4d0; }
+
+/* MaterialFX toggle thumbs and rails use these palette tokens. */
+.mfx-toggle-button { -mfx-main: #6750a4; -mfx-secondary: #79747e; }
+.dark-theme .mfx-toggle-button { -mfx-main: #d0bcff; -mfx-secondary: #938f99; }
+
+/* Force the MaterialFX toggle skin shapes onto the app palette (Primer does not style these SVG nodes). */
+.mfx-toggle-button .circle { -fx-fill: #79747e; -fx-stroke: transparent; }
+.mfx-toggle-button .line { -fx-stroke: #79747e; -fx-opacity: .42; }
+.mfx-toggle-button:selected .circle { -fx-fill: #6750a4; }
+.mfx-toggle-button:selected .line { -fx-stroke: #6750a4; -fx-opacity: 1; }
+.dark-theme .mfx-toggle-button .circle { -fx-fill: #938f99; }
+.dark-theme .mfx-toggle-button .line { -fx-stroke: #938f99; -fx-opacity: .5; }
+.dark-theme .mfx-toggle-button:selected .circle { -fx-fill: #d0bcff; }
+.dark-theme .mfx-toggle-button:selected .line { -fx-stroke: #d0bcff; -fx-opacity: 1; }
+.mfx-toggle-button:disabled .circle, .mfx-toggle-button:disabled:selected .circle { -fx-fill: #bcb8c2; }
+.mfx-toggle-button:disabled .line, .mfx-toggle-button:disabled:selected .line { -fx-stroke: #bcb8c2; -fx-opacity: .45; }
+
+/* Native-looking switch: rounded track only, never a selected-state pill behind its label. */
+.mfx-toggle-button, .mfx-toggle-button:selected, .mfx-toggle-button:focused, .mfx-toggle-button:selected:focused { -fx-background-color: transparent; -fx-border-color: transparent; -fx-background-insets: 0; -fx-background-radius: 14px; -fx-border-radius: 14px; }
+.mfx-toggle-button:hover, .mfx-toggle-button:selected:hover { -fx-background-color: rgba(103, 80, 164, .08); }
+.mfx-toggle-button:selected, .mfx-toggle-button:selected:focused { -fx-text-fill: #4f378b; }
+.dark-theme .mfx-toggle-button:hover, .dark-theme .mfx-toggle-button:selected:hover { -fx-background-color: rgba(208, 188, 255, .10); }
+.dark-theme .mfx-toggle-button:selected { -fx-background-color: transparent; -fx-text-fill: #eaddff; }
+.mfx-toggle-button .line { -fx-stroke-line-cap: round; }
+.dark-theme .mfx-toggle-button .line { -fx-stroke-line-cap: round; }
+.nav-home-icon { -fx-fill: #49454f; }
+.nav-item.nav-selected .nav-home-icon { -fx-fill: #21005d; }
+.dark-theme .nav-home-icon { -fx-fill: #e6e0e9; }
+.dark-theme .nav-item.nav-selected .nav-home-icon { -fx-fill: #eaddff; }
