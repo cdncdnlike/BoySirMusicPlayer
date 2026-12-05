@@ -1,10 +1,14 @@
 package lezi.boysir.musicplayer;
+
+import atlantafx.base.theme.PrimerDark;
+import atlantafx.base.theme.PrimerLight;
+import javafx.application.Application;
 import io.github.palexdev.materialfx.controls.MFXTextField;
 import io.github.palexdev.materialfx.controls.MFXButton;
 import io.github.palexdev.materialfx.controls.MFXComboBox;
+import io.github.palexdev.materialfx.controls.MFXPopup;
 import io.github.palexdev.materialfx.controls.MFXToggleButton;
 import io.github.palexdev.materialfx.controls.MFXProgressSpinner;
-import io.github.palexdev.materialfx.controls.MFXProgressBar;
 import io.github.palexdev.materialfx.controls.MFXSlider;
 import io.github.palexdev.materialfx.enums.FloatMode;
 import io.github.palexdev.materialfx.enums.SliderEnums.SliderMode;
@@ -25,6 +29,7 @@ import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Parent;
 import javafx.scene.Node;
+import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
@@ -33,11 +38,12 @@ import javafx.scene.media.Media;
 import javafx.scene.media.MediaPlayer;
 import javafx.scene.shape.Rectangle;
 import javafx.scene.shape.Circle;
+import javafx.scene.shape.SVGPath;
 import javafx.stage.Window;
 import javafx.stage.Stage;
 import javafx.stage.StageStyle;
-import javafx.stage.WindowEvent;
 import javafx.stage.FileChooser;
+import javafx.scene.control.Dialog;
 import javafx.scene.paint.Color;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.input.KeyEvent;
@@ -68,7 +74,7 @@ public class HelloController {
     private final List<LyricEntry> lyricEntries = new ArrayList<>();
     private ScrollPane lyricScroll;
     private final MFXProgressSpinner searchSpinner = new MFXProgressSpinner();
-    private final MFXProgressBar updateProgress = new MFXProgressBar();
+    private final ProgressBar updateProgress = new ProgressBar();
     private final Label title = new Label("还没有播放歌曲"), artist = new Label("搜索歌曲开始播放"), status = new Label("准备就绪");
     private final Label coverFallback = new Label("\uF001");
     private final ImageView cover = new ImageView();
@@ -97,14 +103,15 @@ public class HelloController {
     private final MFXToggleButton minimizeToTray = new MFXToggleButton("关闭时最小化到托盘");
     private final MFXToggleButton autoStart = new MFXToggleButton("开机启动");
     private final MFXToggleButton keyboardShortcuts = new MFXToggleButton("启用键盘快捷键");
-    private final MFXTextField shortcutPlayField = new MFXTextField();
-    private final MFXTextField shortcutPreviousField = new MFXTextField();
-    private final MFXTextField shortcutNextField = new MFXTextField();
+    private final TextField shortcutPlayField = new TextField();
+    private final TextField shortcutPreviousField = new TextField();
+    private final TextField shortcutNextField = new TextField();
     private final MFXComboBox<String> themeSelect = new MFXComboBox<>(FXCollections.observableArrayList("跟随系统", "明亮", "黑暗"));
     private final MFXComboBox<String> lyricAlignmentSelect = new MFXComboBox<>(FXCollections.observableArrayList("居中", "左对齐"));
     private final MFXComboBox<String> windowStyleSelect = new MFXComboBox<>(FXCollections.observableArrayList("Windows 原生", "自绘窗口"));
     private final MFXButton backgroundButton = new MFXButton("选择背景图片");
     private MFXButton floatingToggleButton;
+    private Button chromeMinimizeButton, chromeMaximizeButton, chromeCloseButton;
     private BorderPane rootPane;
     private final ObservableList<Song> recentSongs = FXCollections.observableArrayList();
     private final ObservableList<Song> favoriteSongs = FXCollections.observableArrayList();
@@ -173,7 +180,7 @@ public class HelloController {
         lyricAlignmentSelect.setText(lyricAlignmentSelect.getValue());
         lyricAlignmentSelect.setFloatMode(FloatMode.DISABLED);
         lyricAlignmentSelect.getStyleClass().add("source-select");
-        lyricAlignmentSelect.addEventHandler(MouseEvent.MOUSE_PRESSED, e -> Platform.runLater(() -> { if (!lyricAlignmentSelect.isShowing()) lyricAlignmentSelect.show(); }));
+        installDropdownBehavior(lyricAlignmentSelect);
         lyricAlignmentSelect.setOnAction(e -> {
             savedState.lyricAlignment = "左对齐".equals(lyricAlignmentSelect.getValue()) ? "左对齐" : "居中";
             lyricAlignmentSelect.setText(savedState.lyricAlignment);
@@ -182,7 +189,7 @@ public class HelloController {
         });
         windowStyleSelect.setValue("自绘窗口".equals(savedState.windowStyle) ? "自绘窗口" : "Windows 原生");
         windowStyleSelect.setText(windowStyleSelect.getValue()); windowStyleSelect.setFloatMode(FloatMode.DISABLED); windowStyleSelect.getStyleClass().add("source-select");
-        windowStyleSelect.addEventHandler(MouseEvent.MOUSE_PRESSED, e -> Platform.runLater(() -> { if (!windowStyleSelect.isShowing()) windowStyleSelect.show(); }));
+        installDropdownBehavior(windowStyleSelect);
         windowStyleSelect.setOnAction(e -> { savedState.windowStyle = windowStyleSelect.getValue(); windowStyleSelect.setText(savedState.windowStyle); savedState.save(); status.setText("窗口样式将在重启后生效"); });
         lyricOffsetSlider.valueProperty().addListener((o, a, b) -> { savedState.lyricOffset = b.doubleValue(); savedState.save(); if (player != null) updateLyric(player.getCurrentTime().toSeconds()); });
         sleepTimerSelect.setValue(sleepTimerLabel(savedState.sleepTimerMinutes));
@@ -296,11 +303,11 @@ public class HelloController {
     }
 
     private String sleepTimerLabel(int minutes) {
-        return switch (minutes) { case 15 -> "15 分钟"; case 30 -> "30 分钟"; case 45 -> "45 分钟"; case 60 -> "60 分钟"; case -1 -> "当前歌曲结束"; default -> "关闭"; };
+        return switch (minutes) { case 15 -> "15 分钟"; case 30 -> "30 分钟"; case 45 -> "45 分钟"; case 60 -> "60 分钟"; case -1 -> "歌曲结束"; default -> "关闭"; };
     }
     private int sleepTimerValue(String label) {
         if (label == null || label.equals("关闭")) return 0;
-        if (label.equals("当前歌曲结束")) return -1;
+        if (label.equals("歌曲结束")) return -1;
         try { return Integer.parseInt(label.replaceAll("[^0-9]", "")); } catch (NumberFormatException e) { return 0; }
     }
     private void configureSleepTimer(int minutes) {
@@ -319,18 +326,15 @@ public class HelloController {
         if (sleepTimerSelect != null) { sleepTimerSelect.setValue("关闭"); sleepTimerSelect.setText("关闭"); }
     }
 
-    private void configureShortcutField(MFXTextField field, String value, java.util.function.Consumer<String> onChange) {
+    private void configureShortcutField(TextField field, String value, java.util.function.Consumer<String> onChange) {
         field.setText(value == null || value.isBlank() ? "未设置" : value);
         field.setEditable(true);
         field.setFocusTraversable(true);
         field.setPrefWidth(150);
-        // MFXTextField defaults to FloatMode.INLINE, which makes the skin pin the inner
-        // text field to the bottom edge. DISABLED lays it out at VPos.CENTER.
-        field.setFloatMode(FloatMode.DISABLED);
         field.setAlignment(Pos.CENTER);
         field.getStyleClass().add("shortcut-field");
         field.addEventFilter(KeyEvent.KEY_PRESSED, event -> {
-            if (event.getCode() == KeyCode.ESCAPE) { field.setText(value); event.consume(); return; }
+            if (event.getCode() == KeyCode.ESCAPE) { field.setText("未设置"); onChange.accept(""); event.consume(); return; }
             if (event.getCode().isModifierKey()) return;
             String shortcut = shortcutText(event);
             field.setText(shortcut);
@@ -355,7 +359,6 @@ public class HelloController {
 
     public Parent view() {
         BorderPane root = new BorderPane(); rootPane = root; root.getStyleClass().add("root"); applyTheme();
-        if (usesCustomWindowChrome()) { Rectangle windowClip = new Rectangle(); windowClip.setArcWidth(24); windowClip.setArcHeight(24); windowClip.widthProperty().bind(root.widthProperty()); windowClip.heightProperty().bind(root.heightProperty()); root.setClip(windowClip); }
         root.setLeft(navigation()); updateProgress.setProgress(0); updateProgress.setVisible(false); updateProgress.setManaged(false); updateProgress.setMaxWidth(Double.MAX_VALUE); updateProgress.getStyleClass().add("update-progress"); VBox top = usesCustomWindowChrome() ? new VBox(updateProgress, windowChrome(), header()) : new VBox(updateProgress, header()); VBox.setVgrow(updateProgress, Priority.NEVER); root.setTop(top); centerHost.getChildren().setAll(mainContent()); root.setCenter(centerHost); root.setBottom(playerBar()); if (savedState.floatingVisible) Platform.runLater(this::toggleFloatingLyrics); Platform.runLater(() -> checkForUpdate(false));
         root.setFocusTraversable(true);
         root.setOnDragOver(e -> { if (e.getDragboard().hasFiles()) e.acceptTransferModes(javafx.scene.input.TransferMode.COPY); e.consume(); });
@@ -365,35 +368,85 @@ public class HelloController {
 
     public boolean usesCustomWindowChrome() { return "自绘窗口".equals(savedState.windowStyle); }
 
+    public boolean isDarkTheme() { return "黑暗".equals(savedState.theme); }
+
+    public void registerWindowChrome(NfxMusicStage stage) {
+        if (chromeMinimizeButton != null && chromeMaximizeButton != null && chromeCloseButton != null) {
+            stage.registerWindowControls(chromeCloseButton, chromeMaximizeButton, chromeMinimizeButton);
+        }
+    }
+
     private Node windowChrome() {
-        ImageView titleIcon = new ImageView(new Image(getClass().getResource("app-logo.png").toExternalForm())); titleIcon.setFitWidth(22); titleIcon.setFitHeight(22); titleIcon.setPreserveRatio(true);
-        Label titleText = new Label("BoySir Music Player"); titleText.getStyleClass().add("window-title");
-        MFXButton minimize = new MFXButton("\uF068"), maximize = new MFXButton("\uF2D0"), close = new MFXButton("\uF00D");
-        for (Button button : new Button[]{minimize, maximize, close}) { button.getStyleClass().addAll("window-control", "fa-solid"); button.setMinSize(46, 34); button.setPrefSize(46, 34); button.setMaxSize(46, 34); button.setFocusTraversable(false); button.setOnMousePressed(e -> e.consume()); addWindowControlMotion(button); }
+        ImageView titleIcon = new ImageView(new Image(getClass().getResource("app-logo.png").toExternalForm()));
+        titleIcon.setFitWidth(16);
+        titleIcon.setFitHeight(16);
+        titleIcon.setPreserveRatio(true);
+        Label titleText = new Label("BoySir Music Player");
+        titleText.getStyleClass().add("window-title");
+        Button minimize = new Button("\uF068"), maximize = new Button("\uF2D0"), close = new Button("\uF00D");
+        chromeMinimizeButton = minimize;
+        chromeMaximizeButton = maximize;
+        chromeCloseButton = close;
+        for (Button button : new Button[]{minimize, maximize, close}) {
+            button.getStyleClass().addAll("window-control", "fa-solid");
+            button.setMinSize(46, 36);
+            button.setPrefSize(46, 36);
+            button.setMaxSize(46, 36);
+            button.setFocusTraversable(false);
+        }
         close.getStyleClass().add("window-close");
-        HBox bar = new HBox(10, titleIcon, titleText, new Region(), minimize, maximize, close); HBox.setHgrow(bar.getChildren().get(2), Priority.ALWAYS); bar.setAlignment(Pos.CENTER_LEFT); bar.setPadding(new Insets(0, 8, 0, 16)); bar.getStyleClass().add("window-chrome");
-        final double[] drag = new double[2];
-        bar.setOnMousePressed(e -> { drag[0] = e.getScreenX(); drag[1] = e.getScreenY(); });
-        bar.setOnMouseDragged(e -> { if (rootPane == null || rootPane.getScene() == null) return; Window window = rootPane.getScene().getWindow(); window.setX(window.getX() + e.getScreenX() - drag[0]); window.setY(window.getY() + e.getScreenY() - drag[1]); drag[0] = e.getScreenX(); drag[1] = e.getScreenY(); });
-        bar.setOnMouseClicked(e -> { if (e.getClickCount() == 2 && rootPane != null && rootPane.getScene() != null) { Stage stage = (Stage) rootPane.getScene().getWindow(); stage.setMaximized(!stage.isMaximized()); animateWindowTransition(); } });
-        minimize.setOnAction(e -> { Stage stage = (Stage) rootPane.getScene().getWindow(); FadeTransition fade = new FadeTransition(Duration.millis(120), rootPane); fade.setToValue(0.2); fade.setOnFinished(x -> { stage.setIconified(true); rootPane.setOpacity(1); }); fade.play(); });
-        maximize.setOnAction(e -> { Stage stage = (Stage) rootPane.getScene().getWindow(); stage.setMaximized(!stage.isMaximized()); animateWindowTransition(); });
-        close.setOnAction(e -> rootPane.getScene().getWindow().fireEvent(new WindowEvent(rootPane.getScene().getWindow(), WindowEvent.WINDOW_CLOSE_REQUEST)));
+        Region spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
+        HBox bar = new HBox(8, titleIcon, titleText, spacer, minimize, maximize, close);
+        bar.setAlignment(Pos.CENTER_LEFT);
+        bar.setPadding(new Insets(0, 0, 0, 9));
+        bar.getStyleClass().add("window-chrome");
         return bar;
     }
 
-    private void animateWindowTransition() {
-        rootPane.setOpacity(0.72); rootPane.setScaleX(0.985); rootPane.setScaleY(0.985);
-        FadeTransition fade = new FadeTransition(Duration.millis(180), rootPane); fade.setToValue(1);
-        ScaleTransition scale = new ScaleTransition(Duration.millis(180), rootPane); scale.setToX(1); scale.setToY(1); scale.setInterpolator(javafx.animation.Interpolator.EASE_OUT);
-        new ParallelTransition(fade, scale).play();
+    /** Make the entire MFX combo hit target behave consistently and clip its popup to a rounded surface. */
+    private void installDropdownBehavior(MFXComboBox<?> combo) {
+        String appStylesheet = getClass().getResource("app.css").toExternalForm();
+        if (!combo.getStylesheets().contains(appStylesheet)) combo.getStylesheets().add(appStylesheet);
+        if (combo.getProperties().putIfAbsent("boysir.dropdownBehaviorInstalled", Boolean.TRUE) != null) return;
+        combo.addEventFilter(MouseEvent.MOUSE_PRESSED, event -> {
+            if (event.getButton() != javafx.scene.input.MouseButton.PRIMARY) return;
+            if (combo.isShowing()) {
+                combo.hide();
+            } else {
+                combo.show();
+            }
+            event.consume();
+        });
+        combo.showingProperty().addListener((observable, wasShowing, showing) -> {
+            if (showing) Platform.runLater(() -> styleDropdownPopup(combo));
+        });
     }
 
-    private void addWindowControlMotion(Button button) {
-        button.setOnMouseEntered(e -> { ScaleTransition t = new ScaleTransition(Duration.millis(120), button); t.setToX(1.08); t.setToY(1.08); t.play(); });
-        button.setOnMouseExited(e -> { ScaleTransition t = new ScaleTransition(Duration.millis(140), button); t.setToX(1); t.setToY(1); t.play(); });
+    private void styleDropdownPopup(MFXComboBox<?> combo) {
+        if (combo.getScene() == null) return;
+        Window owner = combo.getScene().getWindow();
+        String appStylesheet = getClass().getResource("app.css").toExternalForm();
+        for (Window window : Window.getWindows()) {
+            if (!(window instanceof MFXPopup popup) || popup.getOwnerWindow() != owner || !popup.isShowing()) continue;
+            if (!popup.getStyleSheets().contains(appStylesheet)) popup.getStyleSheets().add(appStylesheet);
+            popup.getStyleClass().remove("dark-theme");
+            if (isDarkTheme()) popup.getStyleClass().add("dark-theme");
+            Scene popupScene = popup.getScene();
+            if (popupScene != null) {
+                popupScene.setFill(Color.TRANSPARENT);
+                popupScene.getRoot().setStyle("-fx-background-color: transparent; -fx-background-insets: 0; -fx-border-color: transparent;");
+            }
+            if (popup.getContent() instanceof Region content) {
+                Rectangle clip = new Rectangle();
+                clip.setArcWidth(18);
+                clip.setArcHeight(18);
+                clip.widthProperty().bind(content.widthProperty());
+                clip.heightProperty().bind(content.heightProperty());
+                content.setClip(clip);
+            }
+        }
     }
-
     public void shutdown() {
         shuttingDown = true;
         savedState.save();
@@ -432,7 +485,25 @@ public class HelloController {
         home.setOnAction(e -> { select(home, library, playlists, settings, about); swapCenter(mainContent()); }); library.setOnAction(e -> { select(library, home, playlists, settings, about); swapCenter(libraryView()); }); playlists.setOnAction(e -> { select(playlists, home, library, settings, about); swapCenter(playlistView()); }); settings.setOnAction(e -> { select(settings, home, library, playlists, about); swapCenter(settingsView()); }); about.setOnAction(e -> { select(about, home, library, playlists, settings); swapCenter(aboutView()); });
         VBox rail = new VBox(18, logo, home, library, playlists, settings, about); rail.getStyleClass().add("navigation-rail"); rail.setAlignment(Pos.TOP_CENTER); rail.setPadding(new Insets(24, 12, 24, 12)); return rail;
     }
-    private Button navButton(String iconText, String caption) { Label icon = new Label(iconText); icon.getStyleClass().addAll("nav-icon", "fa-solid"); Label text = new Label(caption); text.getStyleClass().add("nav-caption"); VBox graphic = new VBox(3, icon, text); graphic.setAlignment(Pos.CENTER); MFXButton button = new MFXButton(); button.setGraphic(graphic); button.setContentDisplay(ContentDisplay.GRAPHIC_ONLY); button.getStyleClass().add("nav-item"); button.setPrefSize(88, 64); configureRipple(button, 44); addPressAnimation(button); return button; }
+    private Button navButton(String iconText, String caption) {
+        Node iconNode;
+        if ("\uF015".equals(iconText)) {
+            SVGPath homeGlyph = new SVGPath();
+            homeGlyph.setContent("M12 3 L2 12 H5 V21 H10 V15 H14 V21 H19 V12 H22 Z");
+            homeGlyph.getStyleClass().add("nav-home-icon");
+            StackPane iconBox = new StackPane(homeGlyph);
+            iconBox.setMinSize(24, 24); iconBox.setPrefSize(24, 24); iconBox.setMaxSize(24, 24);
+            iconNode = iconBox;
+        } else {
+            Label icon = new Label(iconText);
+            icon.setMinWidth(24); icon.setPrefWidth(24); icon.setMaxWidth(24); icon.setAlignment(Pos.CENTER);
+            icon.getStyleClass().addAll("nav-icon", "fa-solid");
+            iconNode = icon;
+        }
+        Label text = new Label(caption); text.getStyleClass().add("nav-caption");
+        HBox graphic = new HBox(12, iconNode, text); graphic.setAlignment(Pos.CENTER_LEFT);
+        MFXButton button = new MFXButton(); button.setGraphic(graphic); button.setContentDisplay(ContentDisplay.GRAPHIC_ONLY); button.setAlignment(Pos.CENTER_LEFT); button.getStyleClass().add("nav-item"); button.setPrefSize(124, 46); configureRipple(button, 22); addPressAnimation(button); return button;
+    }
     private void select(Button selected, Button... others) { selected.getStyleClass().add("nav-selected"); Arrays.stream(others).forEach(b -> b.getStyleClass().remove("nav-selected")); }
     private Node libraryView() {
         Label h=new Label("音乐库"); h.getStyleClass().add("page-title");
@@ -496,11 +567,11 @@ public class HelloController {
     }
     private int indexOfSong(List<Song> items, String id) { for (int i=0;i<items.size();i++) if (id.equals(items.get(i).id())) return i; return -1; }
     private Node settingsView() {
-        Label h = new Label("设置"); h.getStyleClass().add("page-title"); themeSelect.setValue(savedState.theme); themeSelect.setText(savedState.theme); themeSelect.setFloatMode(FloatMode.DISABLED); themeSelect.getStyleClass().add("source-select"); themeSelect.addEventHandler(MouseEvent.MOUSE_PRESSED, e -> Platform.runLater(() -> { if (!themeSelect.isShowing()) themeSelect.show(); })); themeSelect.setOnAction(e -> { savedState.theme = themeSelect.getValue(); savedState.save(); applyTheme(); }); backgroundButton.setPrefHeight(34); backgroundButton.setPrefWidth(116); backgroundButton.getStyleClass().add("config-button"); configureRipple(backgroundButton, 16); addPressAnimation(backgroundButton); backgroundButton.setOnAction(e -> chooseBackground());
+        Label h = new Label("设置"); h.getStyleClass().add("page-title"); themeSelect.setValue(savedState.theme); themeSelect.setText(savedState.theme); themeSelect.setFloatMode(FloatMode.DISABLED); themeSelect.getStyleClass().add("source-select"); installDropdownBehavior(themeSelect); themeSelect.setOnAction(e -> { savedState.theme = themeSelect.getValue(); savedState.save(); applyTheme(); }); backgroundButton.setPrefHeight(34); backgroundButton.setPrefWidth(116); backgroundButton.getStyleClass().add("config-button"); configureRipple(backgroundButton, 16); addPressAnimation(backgroundButton); backgroundButton.setOnAction(e -> chooseBackground());
         floatingSize.setValue(savedState.floatingSize); translationSize.setValue(savedState.translationSize); floatingOpacity.setValue(savedState.floatingOpacity); floatingColor.setValue(Color.web(savedState.floatingColor)); translationColor.setValue(Color.web(savedState.translationColor)); floatingTop.setSelected(savedState.floatingTop); minimizeToTray.setSelected(savedState.minimizeToTray); minimizeToTray.selectedProperty().addListener((o,a,b)->{ savedState.minimizeToTray=b; savedState.save(); }); autoStart.setSelected(savedState.autoStart); autoStart.selectedProperty().addListener((o,a,b)->{ savedState.autoStart=b; savedState.save(); WindowsStartup.setEnabled(b); }); keyboardShortcuts.setSelected(savedState.keyboardShortcuts); keyboardShortcuts.selectedProperty().addListener((o,a,b)->{ savedState.keyboardShortcuts=b; savedState.save(); }); Label f = new Label("悬浮歌词"); f.getStyleClass().add("section-title");
         floatingSize.setSliderMode(SliderMode.SNAP_TO_TICKS); floatingSize.setTickUnit(1); floatingSize.setShowMajorTicks(false); floatingSize.setShowMinorTicks(false); floatingSize.setPrefWidth(300); translationSize.setSliderMode(SliderMode.SNAP_TO_TICKS); translationSize.setTickUnit(1); translationSize.setShowMajorTicks(false); translationSize.setShowMinorTicks(false); translationSize.setPrefWidth(300); floatingOpacity.setSliderMode(SliderMode.DEFAULT); floatingOpacity.setUnitIncrement(.01); floatingOpacity.setPrefWidth(300); floatingOpacity.valueProperty().addListener((o,a,b)->{ savedState.floatingOpacity=b.doubleValue(); savedState.save(); applyFloatingSettings(); }); floatingSize.valueProperty().addListener((o,a,b)->{ savedState.floatingSize=b.doubleValue(); savedState.save(); applyFloatingSettings(); }); translationSize.valueProperty().addListener((o,a,b)->{ savedState.translationSize=b.doubleValue(); savedState.save(); applyFloatingSettings(); }); floatingColor.setOnAction(e->{ savedState.floatingColor=floatingColor.getValue().toString(); savedState.save(); applyFloatingSettings(); }); translationColor.setOnAction(e->{ savedState.translationColor=translationColor.getValue().toString(); savedState.save(); applyFloatingSettings(); }); floatingTop.selectedProperty().addListener((o,a,b)->{savedState.floatingTop=b; savedState.save(); if(floatingStage!=null)floatingStage.setAlwaysOnTop(b);});
         floatingWidth.setPrefWidth(300); floatingWidth.setValue(savedState.floatingWidth); floatingWidth.valueProperty().addListener((o,a,b)->{ savedState.floatingWidth=b.doubleValue(); savedState.save(); applyFloatingSettings(); });
-        lyricOffsetSlider.setSliderMode(SliderMode.SNAP_TO_TICKS); lyricOffsetSlider.setTickUnit(1); lyricOffsetSlider.setShowMajorTicks(false); lyricOffsetSlider.setShowMinorTicks(false); lyricOffsetSlider.setPrefWidth(300); lyricOffsetSlider.setValue(savedState.lyricOffset); sleepTimerSelect.setValue(sleepTimerLabel(savedState.sleepTimerMinutes)); sleepTimerSelect.setText(sleepTimerSelect.getValue()); sleepTimerSelect.setFloatMode(FloatMode.DISABLED); sleepTimerSelect.getStyleClass().add("source-select"); sleepTimerSelect.addEventHandler(MouseEvent.MOUSE_PRESSED, e -> Platform.runLater(() -> { if (!sleepTimerSelect.isShowing()) sleepTimerSelect.show(); }));
+        lyricOffsetSlider.setSliderMode(SliderMode.SNAP_TO_TICKS); lyricOffsetSlider.setTickUnit(1); lyricOffsetSlider.setShowMajorTicks(false); lyricOffsetSlider.setShowMinorTicks(false); lyricOffsetSlider.setPrefWidth(300); lyricOffsetSlider.setValue(savedState.lyricOffset); sleepTimerSelect.setValue(sleepTimerLabel(savedState.sleepTimerMinutes)); sleepTimerSelect.setText(sleepTimerSelect.getValue()); sleepTimerSelect.setFloatMode(FloatMode.DISABLED); sleepTimerSelect.getStyleClass().add("source-select"); installDropdownBehavior(sleepTimerSelect);
         GridPane grid = new GridPane(); grid.setHgap(18); grid.setVgap(16); grid.addRow(0,new Label("原文大小"),floatingSize); grid.addRow(1,new Label("翻译大小"),translationSize); grid.addRow(2,new Label("原文颜色"),floatingColor); grid.addRow(3,new Label("翻译颜色"),translationColor); grid.addRow(4,new Label("文字透明度"),floatingOpacity); grid.addRow(5,new Label("显示宽度"),floatingWidth); grid.addRow(6,floatingTop); ColumnConstraints cc=new ColumnConstraints();cc.setMinWidth(130);grid.getColumnConstraints().add(cc); grid.getStyleClass().add("settings-grid");
         showSpectrum.setSelected(savedState.showSpectrum);
         GridPane playbackSettings = new GridPane(); playbackSettings.setHgap(18); playbackSettings.setVgap(16); playbackSettings.addRow(0, new Label("歌词偏移（秒）"), lyricOffsetSlider); playbackSettings.addRow(1, new Label("歌词对齐方式"), lyricAlignmentSelect); playbackSettings.addRow(2, new Label("睡眠定时器"), sleepTimerSelect); playbackSettings.addRow(3, new Label("频谱可视化"), showSpectrum); playbackSettings.addRow(4, new Label("播放历史"), recordHistory); playbackSettings.getStyleClass().add("settings-grid");
@@ -511,7 +582,7 @@ public class HelloController {
         HBox appearance = new HBox(8, new Label("播放器风格"), themeSelect); appearance.setAlignment(Pos.CENTER_LEFT);
         Region appearanceGap = new Region(); appearanceGap.setMinHeight(12);
         Label windowStyleLabel = new Label("窗口样式"); windowStyleLabel.setMinWidth(78); windowStyleLabel.setPrefWidth(78); HBox windowStyleRow = new HBox(10, windowStyleLabel, windowStyleSelect); windowStyleRow.setAlignment(Pos.CENTER_LEFT);
-        HBox configTransfer = new HBox(8, exportConfig, importConfig); VBox switchOptions = new VBox(8, minimizeToTray, autoStart, keyboardShortcuts, windowStyleRow); GridPane shortcutGrid = new GridPane(); shortcutGrid.setHgap(8); shortcutGrid.setVgap(6); shortcutGrid.addRow(0, new Label("播放/暂停"), shortcutPlayField); shortcutGrid.addRow(1, new Label("上一首"), shortcutPreviousField); shortcutGrid.addRow(2, new Label("下一首"), shortcutNextField); VBox shortcutOptions = new VBox(8, new Label("自定义快捷键"), shortcutGrid); shortcutOptions.getStyleClass().add("settings-switch-group"); VBox startupOptions = new VBox(8, new Label("启动与窗口"), switchOptions); startupOptions.getStyleClass().add("settings-switch-group"); VBox dataActions = new VBox(10, new Label("外观与数据"), appearance, backgroundButton, clearBackground, appearanceGap, openConfig, clearConfig, configTransfer, startupOptions); dataActions.setAlignment(Pos.TOP_LEFT); dataActions.setMinWidth(180);
+        HBox configTransfer = new HBox(8, exportConfig, importConfig); VBox switchOptions = new VBox(8, minimizeToTray, autoStart, keyboardShortcuts, windowStyleRow); GridPane shortcutGrid = new GridPane(); shortcutGrid.setHgap(8); shortcutGrid.setVgap(6); shortcutGrid.addRow(0, new Label("播放/暂停"), shortcutPlayField); shortcutGrid.addRow(1, new Label("上一首"), shortcutPreviousField); shortcutGrid.addRow(2, new Label("下一首"), shortcutNextField); Label shortcutTitle = new Label("自定义快捷键"); Label shortcutHint = new Label("点击输入框录入快捷键，按 Esc 清除"); shortcutHint.getStyleClass().add("shortcut-hint"); VBox shortcutOptions = new VBox(8, shortcutTitle, shortcutHint, shortcutGrid); shortcutOptions.getStyleClass().add("settings-switch-group"); VBox startupOptions = new VBox(8, new Label("启动与窗口"), switchOptions); startupOptions.getStyleClass().add("settings-switch-group"); VBox dataActions = new VBox(10, new Label("外观与数据"), appearance, backgroundButton, clearBackground, appearanceGap, openConfig, clearConfig, configTransfer, startupOptions); dataActions.setAlignment(Pos.TOP_LEFT); dataActions.setMinWidth(180);
         VBox leftSettings = new VBox(18, new Label("悬浮歌词"), grid, new Label("播放设置"), playbackSettings, shortcutOptions); leftSettings.getStyleClass().add("settings-column"); VBox rightSettings = new VBox(dataActions); rightSettings.getStyleClass().add("settings-column"); leftSettings.setPrefWidth(0); leftSettings.setMaxWidth(Double.MAX_VALUE); rightSettings.setPrefWidth(0); rightSettings.setMaxWidth(Double.MAX_VALUE); HBox settingsBody = new HBox(30, leftSettings, rightSettings); settingsBody.setAlignment(Pos.TOP_LEFT); HBox.setHgrow(leftSettings, Priority.ALWAYS); HBox.setHgrow(rightSettings, Priority.ALWAYS);
         VBox card = new VBox(18,h,new Label("播放、歌词和界面设置"),settingsBody); card.getStyleClass().add("content-card"); card.setPadding(new Insets(30)); card.setMinHeight(Region.USE_PREF_SIZE);
         ScrollPane scroll = new ScrollPane(card); scroll.setFitToWidth(true); scroll.setFitToHeight(false); scroll.setPannable(true); scroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER); scroll.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED); scroll.getStyleClass().add("settings-scroll");
@@ -555,6 +626,7 @@ public class HelloController {
             Alert alert = new Alert(info.forceUpdate() ? Alert.AlertType.WARNING : Alert.AlertType.CONFIRMATION);
             alert.setTitle(info.forceUpdate() ? "需要更新" : "发现新版本");
             alert.setHeaderText("BoySir Music Player " + info.version());
+            styleDialog(alert);
             alert.setContentText((notes.isBlank() ? "发现新版本。" : notes) + "\n\n是否打开下载页面？");
             ButtonType open = new ButtonType("打开下载");
             ButtonType later = new ButtonType(info.forceUpdate() ? "退出" : "稍后", ButtonBar.ButtonData.CANCEL_CLOSE);
@@ -581,6 +653,7 @@ public class HelloController {
         Alert alert = new Alert(Alert.AlertType.ERROR);
         alert.setTitle("无法检查更新");
         alert.setHeaderText("启动前必须完成版本检查");
+        styleDialog(alert);
         alert.setContentText("当前无法连接更新服务器，请连接网络后重试。\n选择“退出”将关闭播放器。");
         ButtonType retry = new ButtonType("重试");
         ButtonType exit = new ButtonType("退出", ButtonBar.ButtonData.CANCEL_CLOSE);
@@ -593,7 +666,13 @@ public class HelloController {
     }
     private void openUpdateUrl(String url) { try { if (url != null && !url.isBlank() && Desktop.isDesktopSupported()) Desktop.getDesktop().browse(URI.create(url)); } catch (Exception ignored) { } }
     private void terminateApplication() { shuttingDown = true; shutdown(); WindowsNotifier.removeAppTray(); Platform.exit(); System.exit(0); }
-    private void showInfo(String header, String message) { Alert alert = new Alert(Alert.AlertType.INFORMATION, message, ButtonType.OK); alert.setTitle(header); alert.setHeaderText(null); alert.showAndWait(); }
+    private void showInfo(String header, String message) { Alert alert = new Alert(Alert.AlertType.INFORMATION, message, ButtonType.OK); alert.setTitle(header); alert.setHeaderText(null); styleDialog(alert); alert.showAndWait(); }
+    private void styleDialog(Dialog<?> dialog) {
+        dialog.initOwner(rootPane.getScene().getWindow());
+        dialog.getDialogPane().getStylesheets().add(getClass().getResource("app.css").toExternalForm());
+        if ("黑暗".equals(savedState.theme)) dialog.getDialogPane().getStyleClass().add("dark-theme");
+        dialog.setOnShown(event -> HelloApplication.applyWindowIcon(dialog.getDialogPane().getScene().getWindow()));
+    }
     private void openConfigFolder() { try { Files.createDirectories(AppState.configDirectory()); if (Desktop.isDesktopSupported()) Desktop.getDesktop().open(AppState.configDirectory().toFile()); } catch (Exception e) { status.setText("无法打开配置文件夹"); } }
     private void exportConfig() {
         FileChooser chooser = new FileChooser(); chooser.setTitle("导出播放器配置"); chooser.setInitialFileName("boysir-music-player-config.json"); chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("JSON 配置", "*.json"));
@@ -623,8 +702,8 @@ public class HelloController {
             WindowsNotifier.show("配置导入失败", "无法读取或写入配置文件");
         }
     }
-    private void clearConfig() { Alert alert = new Alert(Alert.AlertType.CONFIRMATION, "清空后收藏、播放队列和所有设置都会被删除，是否继续？", ButtonType.CANCEL, ButtonType.OK); alert.setTitle("清空配置文件"); alert.setHeaderText("确认清空配置文件"); alert.showAndWait().filter(ButtonType.OK::equals).ifPresent(ok -> { try { AppState.clearFile(); savedState.favorites.clear(); savedState.queue.clear(); savedState.autoStart = false; WindowsStartup.setEnabled(false); favoriteSongs.clear(); recentSongs.clear(); WindowsNotifier.show("配置已清空", "收藏、播放队列和设置已清空"); status.setText("配置已清空"); } catch (IOException e) { status.setText("清空配置失败"); } }); }
-    private void showDocument(String titleText, String content) { Stage window = new Stage(); window.initOwner(title.getScene().getWindow()); window.setTitle(titleText); TextArea text = new TextArea(content); text.setWrapText(true); text.setEditable(false); text.getStyleClass().add("document-text"); VBox box = new VBox(text); box.setPadding(new Insets(18)); VBox.setVgrow(text, Priority.ALWAYS); window.setScene(new javafx.scene.Scene(box, 640, 560)); window.show(); }
+    private void clearConfig() { Alert alert = new Alert(Alert.AlertType.CONFIRMATION, "清空后收藏、播放队列和所有设置都会被删除，是否继续？", ButtonType.CANCEL, ButtonType.OK); alert.setTitle("清空配置文件"); alert.setHeaderText("确认清空配置文件"); styleDialog(alert); alert.showAndWait().filter(ButtonType.OK::equals).ifPresent(ok -> { try { AppState.clearFile(); savedState.favorites.clear(); savedState.queue.clear(); savedState.autoStart = false; WindowsStartup.setEnabled(false); favoriteSongs.clear(); recentSongs.clear(); WindowsNotifier.show("配置已清空", "收藏、播放队列和设置已清空"); status.setText("配置已清空"); } catch (IOException e) { status.setText("清空配置失败"); } }); }
+    private void showDocument(String titleText, String content) { Stage window = new Stage(); window.initOwner(title.getScene().getWindow()); window.setTitle(titleText); TextArea text = new TextArea(content); text.setWrapText(true); text.setEditable(false); text.getStyleClass().add("document-text"); VBox box = new VBox(text); box.setPadding(new Insets(18)); VBox.setVgrow(text, Priority.ALWAYS); window.setScene(new javafx.scene.Scene(box, 640, 560)); window.getScene().getStylesheets().add(getClass().getResource("app.css").toExternalForm()); if ("黑暗".equals(savedState.theme)) box.getStyleClass().add("dark-theme"); HelloApplication.applyWindowIcon(window); window.show(); }
     private void chooseBackground() {
         FileChooser chooser = new FileChooser(); chooser.setTitle("选择播放器背景图片");
         chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("图片文件", "*.png", "*.jpg", "*.jpeg", "*.bmp"));
@@ -633,10 +712,12 @@ public class HelloController {
     }
 
     private void applyTheme() {
+        Application.setUserAgentStylesheet(("黑暗".equals(savedState.theme) ? new PrimerDark() : new PrimerLight()).getUserAgentStylesheet());
         if (rootPane == null) return;
         rootPane.getStyleClass().remove("dark-theme");
         rootPane.getStyleClass().remove("custom-background"); rootPane.setBackground(null); rootPane.setStyle("");
         if ("黑暗".equals(savedState.theme)) rootPane.getStyleClass().add("dark-theme");
+        if (rootPane.getScene() != null && rootPane.getScene().getWindow() instanceof NfxMusicStage nfxStage) nfxStage.applyChromeTheme(isDarkTheme());
         if (!savedState.backgroundPath.isBlank() && Files.exists(Path.of(savedState.backgroundPath))) {
             rootPane.getStyleClass().add("custom-background");
             Image image = new Image(Path.of(savedState.backgroundPath).toUri().toString(), false);
@@ -678,7 +759,7 @@ public class HelloController {
         source.setText(source.getValue());
         source.setFloatMode(FloatMode.DISABLED);
         source.getStyleClass().add("source-select");
-        source.addEventHandler(MouseEvent.MOUSE_PRESSED, e -> Platform.runLater(() -> { if (!source.isShowing()) source.show(); }));
+        installDropdownBehavior(source);
         source.setOnAction(e -> { if (source.getValue()!=null) { source.setText(source.getValue()); savedState.source = source.getValue(); savedState.save(); } });
 
         HBox bar = new HBox(22, brandBox, spacer, new Label("音乐源"), source, searchBox);
@@ -709,7 +790,7 @@ public class HelloController {
         cover.setFitWidth(54); cover.setFitHeight(54); cover.setPreserveRatio(true); cover.setVisible(false); coverFallback.setVisible(true); StackPane art = new StackPane(coverFallback, cover); Rectangle artClip = new Rectangle(54, 54); artClip.setArcWidth(28); artClip.setArcHeight(28); art.setClip(artClip); art.getStyleClass().add("artwork"); coverFallback.getStyleClass().addAll("cover-note", "fa-solid"); art.setCursor(javafx.scene.Cursor.HAND); art.setOnMouseClicked(e -> openNowPlaying());
         title.getStyleClass().add("playing-name"); artist.getStyleClass().add("playing-artist"); HBox now = new HBox(14, art, new VBox(3, title, artist)); now.setAlignment(Pos.CENTER_LEFT); HBox.setHgrow(now, Priority.ALWAYS);
         MFXButton prev = new MFXButton("\uF048"), next = new MFXButton("\uF051"); prev.setAccessibleText("上一首"); next.setAccessibleText("下一首"); prev.setUserData("\uF048"); next.setUserData("\uF051"); prev.getStyleClass().addAll("transport", "fa-solid"); next.getStyleClass().addAll("transport", "fa-solid"); toggle.getStyleClass().addAll("play-button", "fa-solid"); repeat.getStyleClass().addAll("transport", "fa-solid"); for (Button b : new Button[]{prev, next, toggle, repeat}) { if (b instanceof MFXButton m) configureRipple(m, b == toggle ? 24 : 22); addPressAnimation(b); if (b == toggle) b.setPrefSize(56, 56); else b.setPrefSize(44, 44); b.setMinSize(b.getPrefWidth(), b.getPrefHeight()); } toggle.setOnAction(e -> toggle()); prev.setOnAction(e -> previous()); next.setOnAction(e -> next()); repeat.setOnAction(e -> { repeatMode = (repeatMode + 1) % 4; shuffleEnabled = repeatMode == 3; applyRepeatIcon(repeat, repeatMode); setActive(repeat, repeatMode != 0); });
-        speed.getItems().setAll(.75, 1.0, 1.25, 1.5, 2.0); speed.setValue(savedState.speed); speed.selectItem(savedState.speed); speed.setText(savedState.speed + "x"); speed.setFloatMode(FloatMode.DISABLED); speed.setConverter(new javafx.util.StringConverter<>() { public String toString(Double v){return v==null?"1.0x":v+"x";} public Double fromString(String s){return Double.valueOf(s.replace("x", ""));} }); speed.getStyleClass().add("speed-select"); speed.addEventHandler(MouseEvent.MOUSE_PRESSED, e -> Platform.runLater(() -> { if (!speed.isShowing()) speed.show(); })); speed.setOnAction(e -> { if (speed.getValue()!=null) speed.setText(speed.getConverter().toString(speed.getValue())); savedState.speed = speed.getValue(); savedState.save(); if (player != null) player.setRate(speed.getValue()); });
+        speed.getItems().setAll(.75, 1.0, 1.25, 1.5, 2.0); speed.setValue(savedState.speed); speed.selectItem(savedState.speed); speed.setText(savedState.speed + "x"); speed.setFloatMode(FloatMode.DISABLED); speed.setConverter(new javafx.util.StringConverter<>() { public String toString(Double v){return v==null?"1.0x":v+"x";} public Double fromString(String s){return Double.valueOf(s.replace("x", ""));} }); speed.getStyleClass().add("speed-select"); installDropdownBehavior(speed); speed.setOnAction(e -> { if (speed.getValue()!=null) speed.setText(speed.getConverter().toString(speed.getValue())); savedState.speed = speed.getValue(); savedState.save(); if (player != null) player.setRate(speed.getValue()); });
         volume.setValue(savedState.volume); volumePercent.setText(String.format("%d%%", Math.round(savedState.volume * 100))); volume.setPrefWidth(110); volume.getStyleClass().add("volume-slider"); volume.valueProperty().addListener((o,a,b) -> { volumePercent.setText(String.format("%d%%", Math.round(b.doubleValue()*100))); savedState.volume = b.doubleValue(); savedState.save(); if (player != null) player.setVolume(b.doubleValue()); applySliderFill(volume); });
         progress.setMaxWidth(Double.MAX_VALUE); progress.valueProperty().addListener((o, a, b) -> applySliderFill(progress)); progress.skinProperty().addListener((o, a, b) -> Platform.runLater(() -> applySliderFill(progress))); volume.skinProperty().addListener((o, a, b) -> Platform.runLater(() -> applySliderFill(volume))); progress.addEventFilter(MouseEvent.MOUSE_PRESSED, e -> { e.consume(); setProgressFromMouse(e.getX()); }); progress.addEventFilter(MouseEvent.MOUSE_DRAGGED, e -> { e.consume(); setProgressFromMouse(e.getX()); }); progress.addEventFilter(MouseEvent.MOUSE_RELEASED, e -> e.consume()); HBox timeline=new HBox(8,elapsed,progress,duration); timeline.getStyleClass().add("timeline"); timeline.setAlignment(Pos.CENTER); HBox.setHgrow(progress,Priority.ALWAYS); VBox state = new VBox(4, status); state.setAlignment(Pos.CENTER_RIGHT);
         favorite.getStyleClass().addAll("favorite-button", "fa-regular"); favorite.setMinSize(38,38); favorite.setPrefSize(38,38); favorite.setMaxSize(38,38); favorite.setAlignment(Pos.CENTER); favorite.setPadding(Insets.EMPTY); configureRipple(favorite, 18); favorite.setOnAction(e -> toggleFavorite()); setFavoriteIcon(currentSong != null && hasFavorite(currentSong.id())); MFXButton downloadButton = new MFXButton("\uF019"); downloadButton.getStyleClass().addAll("transport", "option-button", "fa-solid"); configureRipple(downloadButton, 18); downloadButton.setOnAction(e -> downloadCurrent()); MFXButton floatButton = new MFXButton("\uF075"); floatingToggleButton = floatButton; floatButton.getStyleClass().addAll("transport", "option-button", "fa-solid"); floatingToggleButton.setAccessibleText("桌面歌词"); configureRipple(floatButton, 18); floatButton.setOnAction(e -> toggleFloatingLyrics()); HBox controls = new HBox(10, prev, toggle, next, repeat); controls.setAlignment(Pos.CENTER); HBox options = new HBox(10, favorite, downloadButton, floatButton, new Label("速度"), speed, new Label("音量"), volume, volumePercent); options.setAlignment(Pos.CENTER_RIGHT); VBox right = new VBox(5, state, options); right.setAlignment(Pos.CENTER_RIGHT);
@@ -795,6 +876,7 @@ public class HelloController {
         dialog.setTitle("导入外部歌单");
         dialog.setHeaderText("粘贴网易云歌单链接");
         dialog.setContentText("歌单链接：");
+        styleDialog(dialog);
         Optional<String> value = dialog.showAndWait();
         if (value.isEmpty() || value.get().isBlank()) return;
         status.setText("正在读取歌单…");
@@ -1017,7 +1099,7 @@ public class HelloController {
         });
         return wrap;
     }
-    private void toggleFloatingLyrics() { if (floatingStage != null && floatingStage.isShowing()) { savedState.floatingVisible = false; floatingStage.hide(); if (floatingToggleButton != null) setActive(floatingToggleButton, false); savedState.save(); return; } if (floatingStage == null) { floatingLyric = new Label("等待歌词…"); floatingTranslation = new Label(); floatingLyric.getStyleClass().add("floating-lyric"); floatingTranslation.getStyleClass().add("floating-translation"); VBox text = new VBox(3, floatingLyric, floatingTranslation); text.setAlignment(Pos.CENTER); StackPane pane = new StackPane(text); pane.getStyleClass().add("floating-lyric-pane"); pane.setStyle("-fx-background-color: transparent; -fx-background-insets: 0; -fx-border-color: transparent;"); pane.setOnMousePressed(e -> { floatDragX = e.getScreenX() - floatingStage.getX(); floatDragY = e.getScreenY() - floatingStage.getY(); }); pane.setOnMouseDragged(e -> { floatingStage.setX(e.getScreenX() - floatDragX); floatingStage.setY(e.getScreenY() - floatDragY); }); floatingStage = new Stage(StageStyle.TRANSPARENT); floatingStage.setOnHidden(e -> { if (savedState.floatingVisible && !shuttingDown) Platform.runLater(() -> { if (!floatingStage.isShowing()) floatingStage.show(); }); }); javafx.scene.Scene floatScene = new javafx.scene.Scene(pane, savedState.floatingWidth, 112, Color.TRANSPARENT); floatScene.setFill(Color.TRANSPARENT); floatingStage.setScene(floatScene); floatingStage.setAlwaysOnTop(floatingTop.isSelected()); floatingStage.setX(300); floatingStage.setY(30); applyFloatingSettings(); } floatingStage.show(); savedState.floatingVisible = true; if (floatingToggleButton != null) setActive(floatingToggleButton, true); savedState.save(); }
+    private void toggleFloatingLyrics() { if (floatingStage != null && floatingStage.isShowing()) { savedState.floatingVisible = false; floatingStage.hide(); if (floatingToggleButton != null) setActive(floatingToggleButton, false); savedState.save(); return; } if (floatingStage == null) { floatingLyric = new Label("等待歌词…"); floatingTranslation = new Label(); floatingLyric.getStyleClass().add("floating-lyric"); floatingTranslation.getStyleClass().add("floating-translation"); VBox text = new VBox(3, floatingLyric, floatingTranslation); text.setAlignment(Pos.CENTER); StackPane pane = new StackPane(text); pane.getStyleClass().add("floating-lyric-pane"); pane.setStyle("-fx-background-color: transparent; -fx-background-insets: 0; -fx-border-color: transparent;"); pane.setOnMousePressed(e -> { floatDragX = e.getScreenX() - floatingStage.getX(); floatDragY = e.getScreenY() - floatingStage.getY(); }); pane.setOnMouseDragged(e -> { floatingStage.setX(e.getScreenX() - floatDragX); floatingStage.setY(e.getScreenY() - floatDragY); }); floatingStage = new Stage(StageStyle.TRANSPARENT); if (rootPane != null && rootPane.getScene() != null) floatingStage.initOwner(rootPane.getScene().getWindow()); floatingStage.setOnHidden(e -> { if (savedState.floatingVisible && !shuttingDown) Platform.runLater(() -> { if (!floatingStage.isShowing()) floatingStage.show(); }); }); javafx.scene.Scene floatScene = new javafx.scene.Scene(pane, savedState.floatingWidth, 112, Color.TRANSPARENT); floatScene.setFill(Color.TRANSPARENT); floatScene.getStylesheets().add(getClass().getResource("app.css").toExternalForm()); floatingStage.setScene(floatScene); HelloApplication.applyWindowIcon(floatingStage); floatingStage.setAlwaysOnTop(floatingTop.isSelected()); floatingStage.setX(300); floatingStage.setY(30); applyFloatingSettings(); } floatingStage.show(); savedState.floatingVisible = true; if (floatingToggleButton != null) setActive(floatingToggleButton, true); savedState.save(); }
     private void setFloatingText(String text, String translation) { if (floatingLyric != null) floatingLyric.setText(text == null || text.isBlank() ? "\uF001" : text); if (floatingTranslation != null) { floatingTranslation.setText(translation == null ? "" : translation); floatingTranslation.setVisible(!translation.isBlank()); } }
     private void startSpectrumTimer() {
         if (spectrumTimer != null) return;

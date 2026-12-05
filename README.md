@@ -17,10 +17,11 @@ A local music player built with JavaFX and MaterialFX. It supports basic playbac
 
 | Technology | Version |
 |---|---|
-| Java | 17 |
-| JavaFX | 17.0.14 |
-| Gradle | 8.13 (Kotlin DSL) |
+| Java | 25 |
+| JavaFX | 25.0.1 |
+| Gradle | 9.4.1 (Kotlin DSL) |
 | MaterialFX | 11.17.0 |
+| NFX | 1.0.5 (Windows custom window chrome) |
 | Gson | 2.10.1 |
 | Packaging | jlink + jpackage + WiX 3.14 |
 
@@ -28,7 +29,7 @@ A local music player built with JavaFX and MaterialFX. It supports basic playbac
 
 ### Requirements
 
-- JDK 17 or later
+- JDK 25 or later
 - Gradle (the project includes `gradlew`, so no separate installation is needed)
 - Windows 10/11
 - WiX Toolset 3.14 (only required for building the installer)
