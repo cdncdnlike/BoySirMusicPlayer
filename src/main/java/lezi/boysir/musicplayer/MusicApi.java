@@ -25,18 +25,18 @@ public class MusicApi {
         return get("https://www.alicemana.cn/checkupdate/version.json", Duration.ofSeconds(30)).thenApply(j -> new UpdateInfo(
                 find(j, "version"), find(j, "downloadUrl"), find(j, "releaseNotes"), Pattern.compile("\\\"forceUpdate\\\"\\s*:\\s*true", Pattern.CASE_INSENSITIVE).matcher(j).find()));
     }
-    public CompletableFuture<List<Song>> search(String key, String source) { return "腾讯云".equals(source) ? get("https://cyapi.top/API/qq_music.php?apikey=62ccfd8be755cc5850046044c6348d6cac5ef31bd5874c1352287facc06f94c4&msg=" + enc(key) + "&num=30&type=json", Duration.ofSeconds(30)).thenApply(this::qqSongs) : get("https://msapi.awup.cn/search?keywords=" + enc(key), Duration.ofSeconds(30)).thenApply(this::songs); }
+    public CompletableFuture<List<Song>> search(String key, String source) { return "腾讯云".equals(source) ? get("https://cyapi.top/API/qq_music.php?apikey=62ccfd8be755cc5850046044c6348d6cac5ef31bd5874c1352287facc06f94c4&msg=" + enc(key) + "&num=30&type=json", Duration.ofSeconds(30)).thenApply(this::qqSongs) : get("https://zm.wwoyun.cn/search?keywords=" + enc(key), Duration.ofSeconds(30)).thenApply(this::songs); }
     public CompletableFuture<List<Song>> search(String key) { return search(key, "网易云"); }
     /** Imports a public NetEase playlist without importing EchoMusic's implementation. */
     public CompletableFuture<List<Song>> playlist(String input) {
         if (input == null || input.isBlank()) return CompletableFuture.failedFuture(new IOException("歌单链接为空"));
         Matcher netease = Pattern.compile("(?:playlist\\?id=|/playlist/)(\\d+)").matcher(input);
         if (!netease.find()) return CompletableFuture.failedFuture(new IOException("目前仅支持网易云歌单链接"));
-        return get("https://msapi.awup.cn/playlist/detail?id=" + enc(netease.group(1))).thenApply(this::playlistSongs);
+        return get("https://zm.wwoyun.cn/playlist/detail?id=" + enc(netease.group(1))).thenApply(this::playlistSongs);
     }
-    public CompletableFuture<Song> details(Song song) { return song.id().startsWith("qq:") ? qqDetails(song) : get("https://msapi.awup.cn/song/detail?ids=" + enc(song.id())).thenApply(j -> song.withDetails(find(j, "picUrl"), "").withAlbum(findAfter(j, "\"al\"", "name"))); }
+    public CompletableFuture<Song> details(Song song) { return song.id().startsWith("qq:") ? qqDetails(song) : get("https://zm.wwoyun.cn/song/detail?ids=" + enc(song.id())).thenApply(j -> song.withDetails(find(j, "picUrl"), "").withAlbum(findAfter(j, "\"al\"", "name"))); }
     public CompletableFuture<String> lyric(Song song) { return song.id().startsWith("qq:") ? qqDetails(song).thenApply(Song::lyric) : lyric(song.id()); }
-    public CompletableFuture<String> lyric(String id) { if (id.startsWith("qq:")) return CompletableFuture.completedFuture(qqLyrics.getOrDefault(id, "")); return get("https://msapi.awup.cn/lyric?id=" + enc(id)).thenApply(j -> findNested(j, "lrc", "lyric") + "\n---TRANSLATION---\n" + findNested(j, "tlyric", "lyric")); }
+    public CompletableFuture<String> lyric(String id) { if (id.startsWith("qq:")) return CompletableFuture.completedFuture(qqLyrics.getOrDefault(id, "")); return get("https://zm.wwoyun.cn/lyric?id=" + enc(id)).thenApply(j -> findNested(j, "lrc", "lyric") + "\n---TRANSLATION---\n" + findNested(j, "tlyric", "lyric")); }
     public CompletableFuture<String> audioUrl(String id) {
         if (id.startsWith("qq:")) return CompletableFuture.completedFuture(qqUrls.getOrDefault(id, ""));
         HttpRequest request = HttpRequest.newBuilder(URI.create("https://api.qijieya.cn/meting/?type=url&id=" + enc(id))).GET().build();
